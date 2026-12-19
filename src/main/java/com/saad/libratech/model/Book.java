@@ -1,6 +1,7 @@
 package com.saad.libratech.model;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class Book {
 
@@ -28,37 +29,15 @@ public class Book {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Book ID cannot be empty");
         }
-
-        if (isbn == null || isbn.isBlank()) {
-            throw new IllegalArgumentException("ISBN cannot be empty");
-        }
-
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Title cannot be empty");
-        }
-
-        if (author == null || author.isBlank()) {
-            throw new IllegalArgumentException("Author cannot be empty");
-        }
-
-        if (category == null) {
-            throw new IllegalArgumentException("Category cannot be null");
-        }
-
-        // Validate publication year
-        if (publicationYear < 1 ||
-                publicationYear > LocalDate.now().getYear()) {
-            throw new IllegalArgumentException("Publication year out of range");
-        }
-
         // Validate copies
         if (totalCopies < 0) {
             throw new IllegalArgumentException("Total copies cannot be negative");
         }
-
         if (availableCopies < 0 || availableCopies > totalCopies) {
             throw new IllegalArgumentException("Available copies out of range");
         }
+
+        validateInformation(isbn, title, author, category, publicationYear);
 
         // Initialize fields
         this.id = id.strip();
@@ -125,6 +104,39 @@ public class Book {
         int updatedAvailableCopies = Math.addExact(availableCopies, quantity);
         totalCopies = updatedTotalCopies;
         availableCopies = updatedAvailableCopies;
+    }
+
+    public void updateInformation(String isbn, String title, String author, Category category, int publicationYear) {
+        validateInformation(isbn, title, author, category, publicationYear);
+
+        this.isbn = isbn.strip();
+        this.title = title.strip();
+        this.author = author.strip();
+        this.category = category;
+        this.publicationYear = publicationYear;
+
+    }
+
+    private void validateInformation(String isbn, String title, String author, Category category, int publicationYear) {
+        if (isbn == null || isbn.isBlank()) {
+            throw new IllegalArgumentException("ISBN cannot be empty");
+        }
+
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be empty");
+        }
+
+        if (author == null || author.isBlank()) {
+            throw new IllegalArgumentException("Author cannot be empty");
+        }
+
+        if (category == null) {
+            throw new IllegalArgumentException("Category cannot be null");
+        }
+
+        if (publicationYear < 1 || publicationYear > LocalDate.now(ZoneId.systemDefault()).getYear()) {
+            throw new IllegalArgumentException("Publication year out of range");
+        }
     }
 
     @Override

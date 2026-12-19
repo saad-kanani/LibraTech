@@ -3,6 +3,7 @@ package com.saad.libratech.model;
 import com.saad.libratech.util.ValidationUtils;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class Member {
     private final String id;
@@ -29,7 +30,7 @@ public class Member {
             throw new IllegalArgumentException("Registration date cannot be null");
         }
 
-        if (registrationDate.isAfter(LocalDate.now())) {
+        if (registrationDate.isAfter(LocalDate.now(ZoneId.systemDefault()))) {
             throw new IllegalArgumentException("Registration date cannot be in the future");
         }
 
@@ -85,6 +86,16 @@ public class Member {
         this.phone = phone.strip();
     }
 
+    private void validateInformation(String fullName, String email, String phone) {
+        if (fullName == null || fullName.isBlank()) throw new IllegalArgumentException("Full name cannot be empty");
+        if (email == null || email.isBlank()) throw new IllegalArgumentException("Email cannot be empty");
+        if (phone == null || phone.isBlank()) throw new IllegalArgumentException("Phone number cannot be empty");
+
+        if (!ValidationUtils.isValidEmail(email)) throw new IllegalArgumentException("Invalid email format");
+        if (!ValidationUtils.isValidPhone(phone)) throw new IllegalArgumentException("Invalid phone number format");
+
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -112,16 +123,6 @@ public class Member {
                 "Registration Date: " + registrationDate + "\n" +
                 "Active: " + active + "\n" +
                 "========================";
-    }
-
-    private void validateInformation(String fullName, String email, String phone) {
-        if (fullName == null || fullName.isBlank()) throw new IllegalArgumentException("Full name cannot be empty");
-        if (email == null || email.isBlank()) throw new IllegalArgumentException("Email cannot be empty");
-        if (phone == null || phone.isBlank()) throw new IllegalArgumentException("Phone number cannot be empty");
-
-        if (!ValidationUtils.isValidEmail(email)) throw new IllegalArgumentException("Invalid email format");
-        if (!ValidationUtils.isValidPhone(phone)) throw new IllegalArgumentException("Invalid phone number format");
-
     }
 
 }
