@@ -1,0 +1,9 @@
+id,fullName,email,phone,registrationDate,active
+M001,Ahmed Benali,ahmed@example.com,0612345678,2026-01-10,true
+M002,Sara Alaoui,sara@example.com,0623456789,2026-01-15,true
+M003,Youssef Amrani,youssef@example.com,0634567890,2026-02-01,true
+M004,Mariam Idrissi,mariam@example.com,0645678901,2026-02-12,true
+M005,Omar Tazi,omar@example.com,0656789012,2026-03-05,false
+M006,Lina Berrada,lina@example.com,0667890123,2026-03-15,true
+M007,Adam Fassi,adam@example.com,0678901234,2026-04-01,true
+M008,Nour El Amrani,nour@example.com,0689012345,2026-04-10,true

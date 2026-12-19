@@ -1,0 +1,11 @@
+id,isbn,title,author,category,publicationYear,totalCopies,availableCopies
+B001,9780132350884,Clean Code,Robert C. Martin,Programming,2008,5,3
+B002,9780201633610,Design Patterns,Erich Gamma,Programming,1994,3,2
+B003,9780134685991,Effective Java,Joshua Bloch,Programming,2017,4,4
+B004,9780596009205,Head First Java,Kathy Sierra,Programming,2005,6,5
+B005,9780451524935,1984,George Orwell,Fiction,1949,4,4
+B006,9780743273565,The Great Gatsby,F. Scott Fitzgerald,Fiction,1925,3,1
+B007,9780061120084,To Kill a Mockingbird,Harper Lee,Fiction,1960,5,5
+B008,9780131103627,The C Programming Language,Brian Kernighan,Programming,1988,2,0
+B009,9780131177055,Operating System Concepts,Abraham Silberschatz,Computer Science,2018,3,2
+B010,9780262033848,Introduction to Algorithms,Thomas Cormen,Computer Science,2009,4,3
