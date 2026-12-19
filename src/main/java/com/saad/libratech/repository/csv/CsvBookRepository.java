@@ -1,0 +1,148 @@
+package com.saad.libratech.repository.csv;
+
+import com.opencsv.CSVReader;
+import com.opencsv.CSVReaderBuilder;
+import com.opencsv.exceptions.CsvValidationException;
+import com.saad.libratech.model.Book;
+import com.saad.libratech.model.Category;
+import com.saad.libratech.repository.BookRepository;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class CsvBookRepository implements BookRepository {
+
+    private final Path filePath;
+
+    public CsvBookRepository(String filePath) {
+        this.filePath = Path.of(filePath);
+    }
+
+    @Override
+    public Book save(Book entity) {
+        return null;
+    }
+
+    @Override
+    public Optional<Book> findById(String id) {
+        if (id == null || id.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return findAll()
+                .stream()
+                .filter(book -> book.getId().equals(id.strip()))
+                .findFirst();
+    }
+
+    @Override
+    public Optional<Book> findByIsbn(String isbn) {
+        if (isbn == null || isbn.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return findAll()
+                .stream()
+                .filter(book -> book.getIsbn().equals(isbn.strip()))
+                .findFirst();
+    }
+
+    @Override
+    public List<Book> findByTitle(String title) {
+        if (title == null || title.isBlank()) {
+            return List.of();
+        }
+
+        String normalizedTitle = title.strip().toLowerCase();
+
+        return findAll().stream()
+                .filter(book -> book.getTitle().toLowerCase().contains(normalizedTitle))
+                .toList();
+    }
+
+    @Override
+    public List<Book> findByCategory(Category category) {
+        if (category == null) {
+            return List.of();
+        }
+
+
+        return findAll().stream()
+                .filter(book -> book.getCategory() == category)
+                .toList();
+    }
+
+    @Override
+    public List<Book> findAvailableBooks() {
+        return findAll().stream()
+                .filter(book -> book.getAvailableCopies() > 0)
+                .toList();
+    }
+
+    @Override
+    public List<Book> findAll() {
+        List<Book> books = new ArrayList<>();
+
+        try (CSVReader reader = new CSVReaderBuilder(
+                Files.newBufferedReader(filePath, StandardCharsets.UTF_8))
+                .withSkipLines(1)
+                .build()) {
+
+            String[] row;
+
+            while ((row = reader.readNext()) != null) {
+                Book book = mapRowToBook(row);
+                books.add(book);
+            }
+
+        } catch (IOException | CsvValidationException e) {
+            throw new RuntimeException("Error reading books CSV file", e);
+        }
+
+        return books;
+    }
+
+    @Override
+    public boolean update(Book entity) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteById(String s) {
+        return false;
+    }
+
+    private Book mapRowToBook(String[] row) {
+
+        if (row.length != 8) {
+            throw new IllegalArgumentException("Invalid book CSV record");
+        }
+
+        String id = row[0];
+        String isbn = row[1];
+        String title = row[2];
+        String author = row[3];
+
+        Category category = Category.valueOf(row[4].strip().toUpperCase().replace(" ", "_"));
+
+        int publicationYear = Integer.parseInt(row[5]);
+        int totalCopies = Integer.parseInt(row[6]);
+        int availableCopies = Integer.parseInt(row[7]);
+
+        return new Book(
+                id,
+                isbn,
+                title,
+                author,
+                category,
+                publicationYear,
+                totalCopies,
+                availableCopies
+        );
+    }
+}
