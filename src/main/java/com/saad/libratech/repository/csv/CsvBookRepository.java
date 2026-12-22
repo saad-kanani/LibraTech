@@ -3,6 +3,7 @@ package com.saad.libratech.repository.csv;
 import com.opencsv.CSVReader;
 import com.opencsv.CSVReaderBuilder;
 import com.opencsv.CSVWriter;
+import com.opencsv.ICSVWriter;
 import com.opencsv.exceptions.CsvValidationException;
 import com.saad.libratech.model.Book;
 import com.saad.libratech.model.Category;
@@ -20,6 +21,11 @@ import java.util.Optional;
 public class CsvBookRepository implements BookRepository {
 
     private final Path filePath;
+    private static final String[] CSV_HEADER = {
+            "id", "isbn", "title", "author",
+            "category", "publicationYear",
+            "totalCopies", "availableCopies"
+    };
 
     public CsvBookRepository(String filePath) {
         this.filePath = Path.of(filePath);
@@ -176,8 +182,45 @@ public class CsvBookRepository implements BookRepository {
     }
 
     @Override
-    public boolean update(Book entity) {
-        return false;
+    public boolean update(Book book) {
+        List<Book> books = findAll();
+        boolean found = false;
+
+        for (int i = 0; i < books.size(); i++) {
+            if (books.get(i).getId().equals(book.getId())) {
+                books.set(i, book);
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) return false;
+
+        modifyCsvFile(books);
+
+        return true;
+    }
+
+    private void modifyCsvFile(List<Book> books) {
+        try (CSVWriter writer = new CSVWriter(
+                Files.newBufferedWriter(
+                        filePath,
+                        StandardCharsets.UTF_8,
+                        StandardOpenOption.CREATE,
+                        StandardOpenOption.TRUNCATE_EXISTING),
+                ICSVWriter.DEFAULT_SEPARATOR,
+                ICSVWriter.DEFAULT_QUOTE_CHARACTER,
+                ICSVWriter.DEFAULT_ESCAPE_CHARACTER,
+                ICSVWriter.DEFAULT_LINE_END)) {
+
+            writer.writeNext(CSV_HEADER, false);
+
+            // Write all books
+            books.forEach(book -> writer.writeNext(mapBookToRow(book), false));
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -212,6 +255,19 @@ public class CsvBookRepository implements BookRepository {
                 totalCopies,
                 availableCopies
         );
+    }
+
+    private String[] mapBookToRow(Book book) {
+        return new String[]{
+                book.getId(),
+                book.getIsbn(),
+                book.getTitle(),
+                book.getAuthor(),
+                book.getCategory().name(),
+                String.valueOf(book.getPublicationYear()),
+                String.valueOf(book.getTotalCopies()),
+                String.valueOf(book.getAvailableCopies())
+        };
     }
 
     private void ensureFileExists() throws IOException {
