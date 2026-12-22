@@ -2,6 +2,7 @@ package com.saad.libratech.repository.csv;
 
 import com.opencsv.CSVReader;
 import com.opencsv.CSVReaderBuilder;
+import com.opencsv.CSVWriter;
 import com.opencsv.exceptions.CsvValidationException;
 import com.saad.libratech.model.Book;
 import com.saad.libratech.model.Category;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,8 +26,74 @@ public class CsvBookRepository implements BookRepository {
     }
 
     @Override
-    public Book save(Book entity) {
-        return null;
+    public Book save(Book book) {
+        if (book == null) {
+            throw new IllegalArgumentException("Book cannot be null");
+        }
+
+        try {
+            ensureFileExists();
+
+            List<Book> books = findAll();
+
+            // Check duplicate ID
+            if (books.stream().anyMatch(b -> b.getId().equals(book.getId()))) {
+                throw new IllegalArgumentException(
+                        "Book with the same ID already exists"
+                );
+            }
+
+            // Check duplicate ISBN
+            if (books.stream().anyMatch(b -> b.getIsbn().equals(book.getIsbn()))) {
+                throw new IllegalArgumentException(
+                        "Book with the same ISBN already exists"
+                );
+            }
+
+            String[] row = {
+                    book.getId(),
+                    book.getIsbn(),
+                    book.getTitle(),
+                    book.getAuthor(),
+                    book.getCategory().name(),
+                    String.valueOf(book.getPublicationYear()),
+                    String.valueOf(book.getTotalCopies()),
+                    String.valueOf(book.getAvailableCopies())
+            };
+
+            // 1. Check whether the file needs a newline
+            if (Files.size(filePath) > 0) {
+                String content = Files.readString(filePath, StandardCharsets.UTF_8);
+
+                if (!content.endsWith("\n") && !content.endsWith("\r")) {
+                    Files.writeString(
+                            filePath,
+                            System.lineSeparator(),
+                            StandardCharsets.UTF_8,
+                            StandardOpenOption.APPEND
+                    );
+                }
+            }
+
+            // 2. Open the CSV writer and append the new record
+            try (CSVWriter writer = new CSVWriter(
+                    Files.newBufferedWriter(filePath, StandardCharsets.UTF_8,
+                            StandardOpenOption.CREATE,
+                            StandardOpenOption.APPEND),
+                    CSVWriter.DEFAULT_SEPARATOR,
+                    CSVWriter.NO_QUOTE_CHARACTER,
+                    CSVWriter.DEFAULT_ESCAPE_CHARACTER,
+                    CSVWriter.DEFAULT_LINE_END
+            )) {
+
+                writer.writeNext(row);
+            }
+
+            return book;
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error saving book to CSV file", e);
+        }
     }
 
     @Override
@@ -144,5 +212,35 @@ public class CsvBookRepository implements BookRepository {
                 totalCopies,
                 availableCopies
         );
+    }
+
+    private void ensureFileExists() throws IOException {
+        Path parent = filePath.getParent();
+
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+
+        if (!Files.exists(filePath) || Files.size(filePath) == 0) {
+            try (CSVWriter writer = new CSVWriter(
+                    Files.newBufferedWriter(
+                            filePath,
+                            StandardCharsets.UTF_8,
+                            StandardOpenOption.CREATE,
+                            StandardOpenOption.TRUNCATE_EXISTING
+                    ))) {
+
+                writer.writeNext(new String[]{
+                        "id",
+                        "isbn",
+                        "title",
+                        "author",
+                        "category",
+                        "publicationYear",
+                        "totalCopies",
+                        "availableCopies"
+                });
+            }
+        }
     }
 }
