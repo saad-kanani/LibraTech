@@ -86,10 +86,10 @@ public class CsvBookRepository implements BookRepository {
                     Files.newBufferedWriter(filePath, StandardCharsets.UTF_8,
                             StandardOpenOption.CREATE,
                             StandardOpenOption.APPEND),
-                    CSVWriter.DEFAULT_SEPARATOR,
-                    CSVWriter.NO_QUOTE_CHARACTER,
-                    CSVWriter.DEFAULT_ESCAPE_CHARACTER,
-                    CSVWriter.DEFAULT_LINE_END
+                    ICSVWriter.DEFAULT_SEPARATOR,
+                    ICSVWriter.NO_QUOTE_CHARACTER,
+                    ICSVWriter.DEFAULT_ESCAPE_CHARACTER,
+                    ICSVWriter.DEFAULT_LINE_END
             )) {
 
                 writer.writeNext(row);
@@ -184,21 +184,15 @@ public class CsvBookRepository implements BookRepository {
     @Override
     public boolean update(Book book) {
         List<Book> books = findAll();
-        boolean found = false;
 
         for (int i = 0; i < books.size(); i++) {
             if (books.get(i).getId().equals(book.getId())) {
                 books.set(i, book);
-                found = true;
-                break;
+                modifyCsvFile(books);
+                return true;
             }
         }
-
-        if (!found) return false;
-
-        modifyCsvFile(books);
-
-        return true;
+        return false;
     }
 
     private void modifyCsvFile(List<Book> books) {
@@ -224,7 +218,17 @@ public class CsvBookRepository implements BookRepository {
     }
 
     @Override
-    public boolean deleteById(String s) {
+    public boolean deleteById(String id) {
+        List<Book> books = findAll();
+
+        for (int i = 0; i < books.size(); i++) {
+            if (books.get(i).getId().equals(id)) {
+                books.remove(i);
+                modifyCsvFile(books);
+                return true;
+            }
+        }
+
         return false;
     }
 
