@@ -290,16 +290,7 @@ public class CsvBookRepository implements BookRepository {
                             StandardOpenOption.TRUNCATE_EXISTING
                     ))) {
 
-                writer.writeNext(new String[]{
-                        "id",
-                        "isbn",
-                        "title",
-                        "author",
-                        "category",
-                        "publicationYear",
-                        "totalCopies",
-                        "availableCopies"
-                });
+                writer.writeNext(CSV_HEADER);
             }
         }
     }

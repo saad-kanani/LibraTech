@@ -82,6 +82,38 @@ public class Book {
         return availableCopies;
     }
 
+    public void changeTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be empty");
+        }
+
+        this.title = title.trim();
+    }
+
+    public void changeCategory(Category category) {
+        if (category == null) {
+            throw new IllegalArgumentException("Category cannot be null");
+        }
+
+        this.category = category;
+    }
+
+    public void changeAuthor(String author) {
+        if (author == null || author.isBlank()) {
+            throw new IllegalArgumentException("Author cannot be empty");
+        }
+
+        this.author = author.trim();
+    }
+
+    public void changePublicationYear(int publicationYear) {
+        if (publicationYear <= 0) {
+            throw new IllegalArgumentException("Invalid publication year");
+        }
+
+        this.publicationYear = publicationYear;
+    }
+
     public void borrowCopies() {
         if (availableCopies == 0) {
             throw new IllegalArgumentException("No copies available");
