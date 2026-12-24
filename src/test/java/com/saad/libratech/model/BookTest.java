@@ -4,8 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class BookTest {
 
@@ -75,6 +74,29 @@ class BookTest {
 
         assertEquals(Integer.MAX_VALUE, book.getTotalCopies());
         assertEquals(Integer.MAX_VALUE, book.getAvailableCopies());
+    }
+
+    @Test
+    void changesTitleSuccessfully() {
+        Book book = newBook(4, 2);
+
+        book.changeTitle("Effective Java");
+
+        assertEquals("Effective Java", book.getTitle());
+    }
+
+    @Test
+    void rejectsNullOrEmptyOrWhitespaceTitle() {
+        Book book = newBook(4, 2);
+
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> book.changeTitle("")),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> book.changeTitle(null)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> book.changeTitle("   "))
+        );
     }
 
     private static Book newBook(int totalCopies, int availableCopies) {

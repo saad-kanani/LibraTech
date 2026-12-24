@@ -56,17 +56,6 @@ public class CsvBookRepository implements BookRepository {
                 );
             }
 
-            String[] row = {
-                    book.getId(),
-                    book.getIsbn(),
-                    book.getTitle(),
-                    book.getAuthor(),
-                    book.getCategory().name(),
-                    String.valueOf(book.getPublicationYear()),
-                    String.valueOf(book.getTotalCopies()),
-                    String.valueOf(book.getAvailableCopies())
-            };
-
             // 1. Check whether the file needs a newline
             if (Files.size(filePath) > 0) {
                 String content = Files.readString(filePath, StandardCharsets.UTF_8);
@@ -92,7 +81,7 @@ public class CsvBookRepository implements BookRepository {
                     ICSVWriter.DEFAULT_LINE_END
             )) {
 
-                writer.writeNext(row);
+                writer.writeNext(mapBookToRow(book));
             }
 
             return book;
